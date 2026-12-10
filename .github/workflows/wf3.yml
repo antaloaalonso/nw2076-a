@@ -1,0 +1,15 @@
+name: probe3
+on: deployment
+jobs:
+  chkonly:
+    runs-on: ubuntu-latest
+    permissions:
+      checks: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CS: ${{ github.event.deployment.payload.suite }}
+    steps:
+      - run: |
+          R=${{ github.repository }}
+          echo "== checks:write only: rerequest check suite $CS"; gh api -X POST repos/$R/check-suites/$CS/rerequest -i 2>&1 | grep -E "^HTTP|X-Accepted" || true
+          echo "== control: actions rerun with same token"; gh api -X POST repos/$R/actions/runs/${{ github.event.deployment.payload.run }}/rerun 2>&1 || true
